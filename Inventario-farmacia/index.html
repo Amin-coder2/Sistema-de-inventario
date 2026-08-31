@@ -1,44 +1,54 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistem inventary</title>
+    <title>Sistema de inventario</title>
 
     <link rel="stylesheet" href="./node_modules/bootstrap/dist/css/bootstrap.min.css">
 </head>
 <body>
-    <header>
-        <h1>Inventory Managment System</h1>
+    <header class="container mt-4">
+        <h1 class="display-5">Sistema de gestion de inventario</h1>
     </header>
-    <nav>
-        <ul>
-            <li><a href="/">Inventory</a></li>
-            <li><a href="#">Add Product</a></li>
-            <li><a href="#">Movements</a></li>
-        </ul>
+    <nav class="navbar navbar-expand-lg bg-body-tertiary">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                Inventario
+            </a>
+        </div>
+        <div class="navbar-nav">
+            <a class="nav-link" href="/addProduct.html">
+                Agregar Producto
+            </a>
+            <a class="nav-link" href="#movements">
+                Movimientos
+            </a>
+        </div>
     </nav>
-    <main class="container mt-5">
+    <main class="container mt-4">
         <section>
-            <h2>Inventory</h2>
-
-            <table class="table table-striped table-hover">
-                <thead>
-                    <tr>
-                        <th>Code</th>
-                        <th>Name</th>
-                        <th>Quantity</th>
-                        <th>Category</th>
-                        <th>Stock Status</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody id="inventoryTableBody"></tbody>
-            </table>
+            <h2>Inventario</h2>
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead>
+                        <tr>
+                            <th scope="col">Codigo</th>
+                            <th scope="col">Nombre</th>
+                            <th scope="col">Cantidad</th>
+                            <th scope="col">Categoria</th>
+                            <th scope="col">estatus del stock</th>
+                            <th scope="col">Accion</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryTableBody"></tbody>
+                </table>
+            </div>
         </section>
+        
     </main>
     <footer>
-        <p>Inventory Managment System</p>
+        <p>Sistema de gestion de inventario</p>
     </footer>
 <script src="/script.js"></script>
 </body>

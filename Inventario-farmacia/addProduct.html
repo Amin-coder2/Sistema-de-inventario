@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agregar Productos</title>
+    <link rel="stylesheet" href="./node_modules/bootstrap/dist/css/bootstrap.min.css">
+</head>
+<body>
+    <main class="container mt-5">
+        <section id="addProduct" class="mt-5">
+            <h2>Add Product</h2>
+
+            <form id="addProductForm">
+                <div class="mb-3">
+                    <label for="productCode" class="form-label">
+                        Code
+                    </label>
+                    <input type="text" id="productCode" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label for="productName" class="form-label">
+                        Name
+                    </label>
+                    <input type="text" id="productName" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label for="productQuantity" class="form-label">
+                        Quantity
+                    </label>
+                    <input type="number" id="productQuantity" class="form-control" min="0" required>
+                </div>
+                <div class="mb-3">
+                    <label for="productCategory" class="form-label">
+                        Category
+                    </label>
+                    <input type="text" id="productCategory" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label for="productLocation" class="form-label">
+                        Location
+                    </label>
+                    <select id="productLocation" class="form-select" required>
+                        <option value="">Select Location</option>
+                        <option value="Warehouse">WareHouse</option>
+                        <option value="Store">Store</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="productReason" class="form-label">
+                        Reason
+                    </label>
+
+                    <textarea id="productReason" class="form-control" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-success">
+                    Agregar
+                </button>
+            </form>
+        </section>
+    </main>
+    <script src="/script.js"></script>
+</body>
+</html>

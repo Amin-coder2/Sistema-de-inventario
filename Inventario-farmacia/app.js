@@ -61,7 +61,9 @@ const server = http.createServer((request, response) => {
         });
     }
 
-    else if (request.url === "/api/inventory")
+    else if (request.url === "/api/inventory" && 
+        request.method === "GET"
+    )
     {
         fs.readFile("inventory.json", "utf8", (error, data) => {
 
@@ -70,6 +72,7 @@ const server = http.createServer((request, response) => {
         response.end("Error loading page");
         return;
     }
+   
 
     const inventory = JSON.parse(data);
 
@@ -85,6 +88,158 @@ const server = http.createServer((request, response) => {
     response.end(JSON.stringify(inventoryWithStatus));
 });
     }
+     else if (
+        request.url === "/api/products" &&
+        request.method === "PUT"
+    ) {
+        let body = "";
+        request.on("data", chunk => {
+            body += chunk;
+        });
+        request.on("end", () => {
+            const data = JSON.parse(body);
+
+            const code = data.code;
+            const quantity = data.quantity;
+            const location = data.location;
+            const reason = data.reason;
+
+           const result = updateProduct(
+                code,
+                quantity,
+                location,
+                reason
+            );
+
+            response.writeHead(
+                result.success ? 200 : 400,
+                 {
+                "content-type": "application/json"
+            }
+        );
+        response.end(JSON.stringify(result));
+        });
+    }
+
+    else if (
+        request.url === "/api/products" &&
+        request.method === "POST"
+    ) {
+        let body = "";
+
+        request.on("data", chunk => {
+            body += chunk;
+        });
+        request.on("end", () => {
+            const data = JSON.parse(body);
+
+            const result = addProduct(
+                data.code,
+                data.name,
+                data.quantity,
+                data.category,
+                data.location,
+                data.reason
+            );
+            response.writeHead(
+                result.success ? 200 : 400,
+                {
+                    "content-type": "application/json"
+                }
+            );
+            response.end(JSON.stringify(result));
+        });
+    }
+    else if (
+        request.url === "/api/products" &&
+        request.method === "DELETE"
+    ) {
+        let body = "";
+
+        request.on("data", chunk => {
+            body += chunk;
+        });
+        request.on("end", () => {
+            const data = JSON.parse(body);
+
+            const result = removeProduct(
+                data.code,
+                data.location,
+                data.reason
+            );
+
+            response.writeHead(
+                result.success ? 200 : 400,
+                {
+                    "content-type": "application/json"
+                }
+            );
+            response.end(JSON.stringify(result));
+        });
+    }
+    else if (
+    request.url === "/api/sales" &&
+    request.method === "POST"
+) {
+    let body = "";
+
+    request.on("data", chunk => {
+        body += chunk;
+    });
+
+    request.on("end", () => {
+
+        const data = JSON.parse(body);
+
+        const result = sellProduct(
+            data.code,
+            data.quantity,
+            data.location,
+            data.pointOfSale,
+            data.reason
+        );
+
+        response.writeHead(
+            result.success ? 200 : 400,
+            {
+                "content-type": "application/json"
+            }
+        );
+
+        response.end(JSON.stringify(result));
+    });
+}
+else if (
+    request.url === "/api/restock" &&
+    request.method === "POST"
+) {
+    let body = "";
+
+    request.on("data", chunk => {
+        body += chunk;
+    });
+
+    request.on("end", () => {
+
+        const data = JSON.parse(body);
+
+        const result = restockProduct(
+            data.code,
+            data.quantity,
+            data.location,
+            data.reason
+        );
+
+        response.writeHead(
+            result.success ? 200 : 400,
+            {
+                "content-type": "application/json"
+            }
+        );
+
+        response.end(JSON.stringify(result));
+    });
+}
     else if (request.url === "/script.js") {
         fs.readFile("script.js", "utf8", (error, data) => {
             if(error) {
@@ -99,6 +254,22 @@ const server = http.createServer((request, response) => {
             response.end(data);
         });
     }
+    else if (request.url === "/addProduct.html") {
+    fs.readFile("addProduct.html", "utf8", (error, data) => {
+
+        if (error) {
+            response.writeHead(500);
+            response.end("Error loading page");
+            return;
+        }
+
+        response.writeHead(200, {
+            "content-type": "text/html"
+        });
+
+        response.end(data);
+    });
+}
 
     else {
         response.writeHead(404);
@@ -134,45 +305,124 @@ function saveMovements() {
 }
 
 
-function addProduct(code, name, quantity, category) {
+function addProduct(code, name, quantity, category, location, reason) {
+if (!code || code.trim() === "") {
+    return {
+        success: false,
+        message: "El codigo es obligatorio"
+    };
+}
+
+if (!name || name.trim() === "") {
+    return {
+        success: false,
+        message: "El nombre es obligatorio"
+    };
+}
+
+if (typeof quantity !== "number" || Number.isNaN(quantity)) {
+    return {
+        success: false,
+        message: "La cantidad debe ser un numero"
+
+    };
+}
+
+if(quantity < 0) {
+    return {
+        success: false,
+        message: "La cantidad no puede ser negativa"
+    };
+}
+
+if (!category || category.trim() === "") {
+    return {
+        success: false,
+        message: "La categoria es obligatoria"
+    }
+}
+if (!reason || reason.trim() === "") {
+    return {
+        success: false,
+        message: "La razon es obligatoria"
+    };
+}
 
     const cleanCode = code.trim();
-
-    if (
-        cleanCode === "" ||
-        name.trim() === "" ||
-        category.trim() === ""
-    ) {
-        console.log("Todos los campos son obligatorios");
-        return;
-    }
-
-    if (quantity < 0) {
-        console.log("La cantidad no puede ser negativa");
-        return;
-    }
-
-    if (inventory.some(product => product.code === cleanCode)) {
-        console.log("El codigo ya existe");
-        return;
-    }
-
+if (inventory.some(product => product.code === cleanCode)) {
+    return {
+        success: false,
+        message: "EL codigo ya existe"
+    };
+}
     const newProduct = {
         code: cleanCode,
         name: name.trim(),
-        quantity: quantity,
+        quantity,
         category: category.trim()
     };
 
     inventory.push(newProduct);
+
+    saveInventory();
+
+    registerMovement(
+        cleanCode,
+        "ADD",
+        "WAREHOUSE",
+        location.trim(),
+        null,
+        quantity,
+        0,
+        quantity,
+        reason.trim()
+    );
+
+    return {
+        success: true,
+        message: "Product added successfully",
+        product: newProduct
+    };
 }
 
 
 function updateProduct(code, quantity, location, reason) {
 
+    if(typeof quantity !== "number" || Number.isNaN(quantity)) {
+        console.log("La cantidad debe ser un numero");
+        return {
+            success: false,
+            message: "La cantidad debe ser un numero"
+        };
+    }
+    
     if (quantity < 0) {
         console.log("Es imposible actualizar a una cantidad negativa");
-        return;
+        return {
+            success: false,
+            message: "Es imposible actualizar a una cantidad negativa"
+        };
+    }
+
+      const validLocations = [
+        "Warehouse",
+        "Store"
+    ];
+
+    if(!validLocations.includes(location)) {
+        console.log("La ubicacion no es valida");
+        return {
+            success: false,
+            message: "La ubicacion no es valida"
+        };
+    }
+
+    if(!reason || reason.trim() === "") {
+        console.log("La razon del ajuste es obligatoria")
+        return {
+            success: false,
+            message: "La razon del ajuste es obligatoria"
+        };
     }
 
     const product = inventory.find(
@@ -181,14 +431,19 @@ function updateProduct(code, quantity, location, reason) {
 
     if (!product) {
         console.log("El producto no existe");
-        return;
+        return {
+            success: false,
+            message:"El producto no existe"
+        };
     }
+  
 
-    const previousQuantity = quantity;
 
-    product.quantity = product.quantity;
+    const previousQuantity = product.quantity;
 
-    const newQuantity = quantity;
+    product.quantity = quantity;
+
+    const newQuantity = product.quantity;
 
     const movementQuantity = newQuantity - previousQuantity;
 
@@ -198,52 +453,150 @@ function updateProduct(code, quantity, location, reason) {
     code,
     "ADJUSTMENT",
     "WAREHOUSE",
-    type,
-    source,
     location,
-    pointOfSale,
-    quantity,
+    null,
+    movementQuantity,
     previousQuantity,
     newQuantity,
     reason
     )
+
+    return {
+        success: true,
+        message: "Product updated successfully",
+        product: product
+    };
 }
 
 
-function removeProduct(code) {
+function removeProduct(code, location, reason) {
+
+    if (!code || code.trim() === "") {
+        return {
+            success: false,
+            message: "El código es obligatorio"
+        };
+    }
+
+    if (!location || location.trim() === "") {
+        return {
+            success: false,
+            message: "La ubicación es obligatoria"
+        };
+    }
+
+    if (!reason || reason.trim() === "") {
+        return {
+            success: false,
+            message: "La razón es obligatoria"
+        };
+    }
+
+    const cleanCode = code.trim();
 
     const index = inventory.findIndex(
-        product => product.code === code
+        product => product.code === cleanCode
     );
 
     if (index === -1) {
-        console.log("El producto no existe");
-        return;
+        return {
+            success: false,
+            message: "El producto no existe"
+        };
     }
 
+    const product = inventory[index];
+
+    const previousQuantity = product.quantity;
+    const newQuantity = 0;
+    const movementQuantity = -previousQuantity;
+
+    registerMovement(
+        cleanCode,
+        "REMOVE",
+        "WAREHOUSE",
+        location.trim(),
+        null,
+        movementQuantity,
+        previousQuantity,
+        newQuantity,
+        reason.trim()
+    );
+
     inventory.splice(index, 1);
+
+    saveInventory();
+
+    return {
+        success: true,
+        message: "Product removed successfully",
+        product
+    };
 }
 
 
-function sellProduct(code, quantity, location, pointOfSale) {
+function sellProduct(code, quantity, location, pointOfSale, reason) {
 
-    if (quantity <= 0) {
-        console.log("La cantidad debe ser mayor a cero");
-        return;
+    if (!code || code.trim() === "") {
+        return {
+            success: false,
+            message: "El código es obligatorio"
+        };
     }
 
+    if (typeof quantity !== "number" || Number.isNaN(quantity)) {
+        return {
+            success: false,
+            message: "La cantidad debe ser un número"
+        };
+    }
+
+    if (quantity <= 0) {
+        return {
+            success: false,
+            message: "La cantidad a vender debe ser mayor a cero"
+        };
+    }
+
+    if (!location || location.trim() === "") {
+        return {
+            success: false,
+            message: "La ubicación es obligatoria"
+        };
+    }
+
+    if (!pointOfSale || pointOfSale.trim() === "") {
+        return {
+            success: false,
+            message: "El punto de venta es obligatorio"
+        };
+    }
+
+    if (!reason || reason.trim() === "") {
+        return {
+            success: false,
+            message: "La razón es obligatoria"
+        };
+    }
+
+    const cleanCode = code.trim();
+
     const product = inventory.find(
-        product => product.code === code
+        product => product.code === cleanCode
     );
 
     if (!product) {
-        console.log("El producto no existe");
-        return;
+        return {
+            success: false,
+            message: "El producto no existe"
+        };
     }
 
     if (quantity > product.quantity) {
-        console.log("No hay suficiente inventario disponible");
-        return;
+        return {
+            success: false,
+            message: "No hay suficiente inventario disponible"
+        };
     }
 
     const previousQuantity = product.quantity;
@@ -252,36 +605,80 @@ function sellProduct(code, quantity, location, pointOfSale) {
 
     const newQuantity = product.quantity;
 
+    const movementQuantity = -quantity;
+
     saveInventory();
 
     registerMovement(
-        code,
+        cleanCode,
         "SALE",
         "SALES",
-        location,
-        pointOfSale,
-        -quantity,
+        location.trim(),
+        pointOfSale.trim(),
+        movementQuantity,
         previousQuantity,
         newQuantity,
-        "Product sale"
+        reason.trim()
     );
+
+    return {
+        success: true,
+        message: "Product sold successfully",
+        product
+    };
 }
 
 
 function restockProduct(code, quantity, location, reason) {
 
-    if (quantity <= 0) {
-        console.log("La cantidad a agregar debe ser mayor a cero");
-        return;
+    if(!code || code.trim() === "")
+    {
+        return {
+            success: false,
+            message: "El codigo es obligatorio"
+        };
     }
 
-    const product = inventory.find(
-        product => product.code === code
-    );
+    if(typeof quantity !== "number" || Number.isNaN(quantity)) {
+        return {
+            success: false,
+            message: "La cantidad debe ser un numero"
+        };
+    }
 
+    if(quantity <= 0) {
+        return {
+            success: false,
+            message: "la cantidad a agregar debe ser mayor a cero"
+        };
+    }
+
+    if(!location || location.trim() === "")
+    {
+        return {
+            success: false,
+            message: "La ubicacion es obligatoria"
+        };
+    }
+    if (!reason || reason.trim() === "") {
+    return {
+        success: false,
+        message: "La razón es obligatoria"
+    };
+}
+
+    const cleanCode = code.trim();
+    const product = inventory.find(
+        product => product.code === cleanCode
+    );
+    
+    
+   
     if (!product) {
-        console.log("El producto no existe");
-        return;
+        return {
+            success: false,
+            message: "El producto no existe"
+        };
     }
 
     const previousQuantity = product.quantity;
@@ -289,6 +686,7 @@ function restockProduct(code, quantity, location, reason) {
     product.quantity += quantity;
 
     const newQuantity = product.quantity;
+    const movementQuantity = quantity;
     
     saveInventory();
 
@@ -301,8 +699,13 @@ function restockProduct(code, quantity, location, reason) {
     quantity,
     previousQuantity,
     newQuantity,
-    reason
+    reason.trim()
 );
+return {
+    success: true,
+    message: "Product restocked succesfully",
+    product
+};
 }
 
 
