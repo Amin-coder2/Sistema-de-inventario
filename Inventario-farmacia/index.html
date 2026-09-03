@@ -45,11 +45,190 @@
                 </table>
             </div>
         </section>
-        
+        <div class="modal fade" id="editProductModal" tabindex="-1" aria-labelledby="editProductModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5" id="editProductModalLabel">
+                            Editar Producto
+                        </h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="editProductForm">
+                            <div class="mb-3">
+                                <label for="editProductCode" class="form-label">
+                                    Codigo
+                                </label>
+                                <input type="text" id="editProductCode" class="form-control" readonly>
+                            </div>
+                            <div class="mb-3">
+                                <label for="editProductQuantity" class="form-label">
+                                    Nueva cantidad
+                                </label>
+                                <input type="number" id="editProductQuantity" class="form-control" min="0" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="editProductLocation" class="form-label">
+                                    Ubicacion
+                                </label>
+                                <select id="editProductLocation" class="form-select" required>
+                                    <option value="">
+                                        Seleccione una ubicacion
+                                    </option>
+                                    <option value="Warehouse">
+                                        WareHouse
+                                    </option>
+                                    <option value="Store">
+                                        Store
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="editProductReason" class="form-label">Razon del ajuste</label>
+                                <textarea id="editProductReason" class="form-control" required></textarea>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            Cancelar
+                        </button>
+                        <button type="submit" form="editProductForm" class="btn btn-primary">
+                            Guardar cambios
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal fade" 
+        id="sellProductModal" 
+        tabindex="-1"
+        aria-labelledby="sellProductModalLabel" 
+        aria-hidden="true"><div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="sellProductModalLabel">
+                        Vender Producto
+                    </h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="sellProductForm">
+                        <div class="mb-3">
+                            <label for="sellProductCode"
+                            class="form-label">Codigo</label>
+                            <input type="text" id="sellProductCode" class="form-control" readonly>
+                        </div>
+                        <div class="mb-3">
+                            <label for="sellProductQuantity" class="form-label">
+                                Cantidad a vender
+                            </label>
+                            <input type="number" 
+                            id="sellProductQuantity" 
+                            class="form-control"
+                             min="1" 
+                             required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="sellProductLocation" class="form-label">
+                                Ubicacion
+                            </label>
+                            <select id="sellProductLocation" class="form-select" required>
+                                <option value="">
+                                    Seleccione una ubicacion
+                                </option>
+                                <option value="Warehouse">
+                                    Warehouse
+                                </option>
+                                <option value="Store">
+                                    Store
+                                </option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="sellProductPointOfSale" class="form-label">
+                                Punto de venta
+                            </label>
+                            <input type="text" id="sellProductPointOfSale" class=form-control required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="sellProductReason" class="form-label">
+                                Razon
+                            </label>
+                            <textarea id="sellProductReason" class="form-control" required></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        Cancelar
+                    </button>
+                    <button type="submit" form="sellProductForm" class="btn btn-success">
+                        Registrar venta
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div
+    class="modal fade"
+    id="restockProductModal"
+    tabindex="-1"
+    aria-labelledby="restockProductModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="restockProductModalLabel">
+                    Reabastecer Producto
+                </h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <form id="restockProductForm">
+                    <div class="mb-3">
+                        <label for="restockProductCode" class="form-label">
+                            Codigo
+                        </label>
+                        <input type="text" id="restockProductCode" class="form-control" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label for="restockProductQuantity" class="form-label">Cantidad a Agregar</label>
+                        <input type="number" id="restockProductQuantity" class="form-control" min="1" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="restockProductLocation" class="form-label">Ubicacion</label>
+                        <select id="restockProductLocation" class="form-select" required>
+                            <option value="">
+                                Seleccione una ubicacion
+                            </option>
+                            <option value="Warehouse">
+                                Warehouse
+                            </option>
+                            <option value="Store">
+                                Store
+                            </option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="restockProductReason" class="form-label"></label>
+                        <textare id="restockProductReason" class="form-control" required></textare>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dimiss="modal">Cancelar</button>
+                <button type="submit" form="restockProductForm" class="btn btn-warning">Registrar</button>
+            </div>
+        </div>
+    </div>
+    </div>
     </main>
     <footer>
         <p>Sistema de gestion de inventario</p>
     </footer>
+<script src="/node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 <script src="/script.js"></script>
 </body>
 </html>

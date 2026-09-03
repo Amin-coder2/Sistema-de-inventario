@@ -240,6 +240,23 @@ else if (
         response.end(JSON.stringify(result));
     });
 }
+else if (
+    request.url === "/node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"
+){
+    fs.readFile(
+        "node_modules/bootstrap/dist/js/bootstrap.bundle.min.js", "utf8", (error, data) => {
+            if (error) {
+                response.writeHead(500);
+                response.end("Error loading Bootstrap");
+                return;
+            }
+            response.writeHead(200, {
+                "content-type": "application/javascript"
+            });
+            response.end(data);
+        }
+    );
+}
     else if (request.url === "/script.js") {
         fs.readFile("script.js", "utf8", (error, data) => {
             if(error) {
